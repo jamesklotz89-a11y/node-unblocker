@@ -1,7 +1,16 @@
 const http = require('http');
 const Unblocker = require('../../lib/unblocker.js');
 
-const unblocker = new Unblocker({ prefix: '/p/' });
+const unblocker = new Unblocker({
+  prefix: '/p/',
+  responseMiddleware: [
+    function (data) {
+      delete data.headers['x-frame-options'];
+      delete data.headers['content-security-policy'];
+      delete data.headers['content-security-policy-report-only'];
+    }
+  ]
+});
 
 const server = http.createServer((req, res) => {
   unblocker(req, res, () => {
@@ -67,6 +76,18 @@ const server = http.createServer((req, res) => {
             width: 100vw;
             height: 100vh;
             border: none;
+            background: #ffffff;
+          }
+          #back-btn {
+            display: none;
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            z-index: 9999;
+            padding: 8px 14px;
+            font-size: 13px;
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid #374151;
           }
         </style>
       </head>
@@ -85,16 +106,29 @@ const server = http.createServer((req, res) => {
           </div>
         </div>
 
+        <button id="back-btn" onclick="goHome()">← Home</button>
         <iframe id="viewer"></iframe>
 
         <script>
           function openSite(raw) {
             let u = raw.trim();
-            if (!u.startsWith('http')) u = 'https://' + u;
+            if (!u.includes('.') || u.includes(' ')) {
+              u = 'https://duckduckgo.com' + encodeURIComponent(u);
+            } else if (!u.startsWith('http')) {
+              u = 'https://' + u;
+            }
             document.getElementById('home').style.display = 'none';
+            document.getElementById('back-btn').style.display = 'block';
             const frame = document.getElementById('viewer');
             frame.style.display = 'block';
             frame.src = '/p/' + u;
+          }
+          function goHome() {
+            const frame = document.getElementById('viewer');
+            frame.style.display = 'none';
+            frame.src = 'about:blank';
+            document.getElementById('back-btn').style.display = 'none';
+            document.getElementById('home').style.display = 'flex';
           }
         </script>
       </body>
