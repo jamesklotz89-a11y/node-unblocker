@@ -3,7 +3,7 @@ const Unblocker = require('../../lib/unblocker.js');
 
 const unblocker = new Unblocker({ prefix: '/proxy/' });
 
-const server = http.createServer((req, res) => {
+const handler = (req, res) => {
   unblocker(req, res, () => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(`
@@ -98,7 +98,11 @@ const server = http.createServer((req, res) => {
       </html>
     `);
   });
-});
+};
 
-const port = process.env.PORT || 8080;
-server.listen(port, () => console.log('Running on port ' + port)).on('upgrade', unblocker.onUpgrade);
+module.exports = handler;
+
+if (require.main === module) {
+  const port = process.env.PORT || 8080;
+  http.createServer(handler).listen(port, () => console.log('Running on port ' + port)).on('upgrade', unblocker.onUpgrade);
+}
