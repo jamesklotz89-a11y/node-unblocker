@@ -3,25 +3,19 @@ const Unblocker = require('../../lib/unblocker.js');
 
 const unblocker = new Unblocker({
   prefix: '/p/',
-  clientScripts: false,
-  requestMiddleware: [
-    function (data) {
-      data.clientRequest.headers['x-forwarded-proto'] = 'https';
-    }
-  ],
   responseMiddleware: [
     function (data) {
       delete data.headers['x-frame-options'];
       delete data.headers['content-security-policy'];
       delete data.headers['content-security-policy-report-only'];
-      if (data.headers.location && data.headers.location.startsWith('http://')) {
-        data.headers.location = data.headers.location.replace('http://', 'https://');
-      }
     }
   ]
 });
 
 const server = http.createServer((req, res) => {
+  // Tell node-unblocker that Railway is serving over HTTPS before it parses the URL
+  req.headers['x-forwarded-proto'] = 'https';
+
   unblocker(req, res, () => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(`
@@ -122,7 +116,8 @@ const server = http.createServer((req, res) => {
           function openSite(raw) {
             let u = raw.trim();
             if (!u.includes('.') || u.includes(' ')) {
-              u = 'https://duckduckgo.com' + encodeURIComponent(u);
+              const q = encodeURIComponent(u);
+              u = 'https://duckduckgo.com' + q;
             } else if (!u.startsWith('http')) {
               u = 'https://' + u;
             }
