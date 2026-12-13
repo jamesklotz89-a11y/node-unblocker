@@ -101,7 +101,7 @@ app.get('/', (req, res) => {
           <input id="url" type="text" placeholder="Search math facts or enter URL..." required />
           <button type="submit">Search</button>
         </form>
-        <button class="calc-btn" onclick="openSite('https://desmos.com')">
+        <button class="calc-btn" onclick="openSite('https://calcsolver.net')">
           Calculator
         </button>
         <div class="credit-bubble">
