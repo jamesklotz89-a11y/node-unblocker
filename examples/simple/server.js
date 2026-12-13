@@ -3,11 +3,21 @@ const Unblocker = require('../../lib/unblocker.js');
 
 const unblocker = new Unblocker({
   prefix: '/p/',
+  requestMiddleware: [
+    function (data) {
+      // Force HTTPS headers behind Railway's reverse proxy
+      data.clientRequest.headers['x-forwarded-proto'] = 'https';
+    }
+  ],
   responseMiddleware: [
     function (data) {
       delete data.headers['x-frame-options'];
       delete data.headers['content-security-policy'];
       delete data.headers['content-security-policy-report-only'];
+      // Rewrite http:// redirects on our own domain to https://
+      if (data.headers.location && data.headers.location.startsWith('http://')) {
+        data.headers.location = data.headers.location.replace('http://', 'https://');
+      }
     }
   ]
 });
